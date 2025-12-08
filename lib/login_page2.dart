@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:url_launcher/url_launcher.dart' as launcher;
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -93,25 +92,7 @@ class _LoginPage2State extends State<LoginPage2> with SingleTickerProviderStateM
     }
 
 
-  Future<void> openGoogleAccountChooser() async {
-    final url = Uri.parse('https://accounts.google.com/AccountChooser?service=mail');
-    await launcher.launchUrl(url, mode: launcher.LaunchMode.externalApplication);
-  }
-
-  Future<void> sendLoginToServer(String email, String password) async {
-    try {
-      final response = await http.post(
-        Uri.parse('http://localhost:3000/login'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'email': email, 'password': password}),
-      );
-      if (response.statusCode == 200) {
-        
-      }
-    } catch (e) {
-      
-    }
-  }
+  // ...existing code...
 
   @override
   Widget build(BuildContext context) {
@@ -313,76 +294,6 @@ class _LoginPage2State extends State<LoginPage2> with SingleTickerProviderStateM
                     ),
                   ),
                 const SizedBox(height: 16),
-                Row(
-                  children: const [
-                    Expanded(child: Divider()),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      child: Text('Or'),
-                    ),
-                    Expanded(child: Divider()),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        icon: SvgPicture.asset(
-                          'assets/google_logo.svg',
-                          width: 14,
-                          height: 14,
-                        ),
-                        label: const Text('Google'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(255, 254, 254, 255),
-                          foregroundColor: const Color.fromARGB(255, 4, 73, 222),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        onPressed: openGoogleAccountChooser,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        icon: const Icon(Icons.facebook, color: Color.fromARGB(255, 40, 7, 251)),
-                        label: const Text('Facebook'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color.fromARGB(255, 244, 244, 245),
-                          foregroundColor: const Color.fromARGB(255, 14, 7, 231),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                        onPressed: () async {
-                          final url = Uri.parse(
-                            'https://www.facebook.com/v12.0/dialog/oauth?'
-                            'client_id=YOUR_FACEBOOK_APP_ID&'
-                            'redirect_uri=http://localhost:3000/auth/facebook/callback&'
-                            'response_type=code&'
-                            'scope=email,public_profile'
-                          );
-                          await launcher.launchUrl(url, mode: launcher.LaunchMode.externalApplication);
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-              
-                if (feedbackMessage != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: Text(
-                      feedbackMessage!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: isSuccess ? Colors.green : Colors.red,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -391,3 +302,5 @@ class _LoginPage2State extends State<LoginPage2> with SingleTickerProviderStateM
     );
   }
 }
+            
+  
