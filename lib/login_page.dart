@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:url_launcher/url_launcher.dart' as launcher;
-import 'login_page2.dart';
+
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -14,6 +14,35 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMixin {
+      Future<void> sendRegisterToServer(String email, String password) async {
+        try {
+          final response = await http.post(
+            Uri.parse('http://localhost:3000/register'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email, 'password': password}),
+          );
+          if (response.statusCode == 200) {
+            setState(() {
+              _isSuccess = true;
+              _feedbackMessage = 'Registration successful! You can now log in.';
+              
+              _emailController.clear();
+              _passwordController.clear();
+            });
+           
+          } else {
+            setState(() {
+              _isSuccess = false;
+              _feedbackMessage = 'Registration error: ${response.body}';
+            });
+          }
+        } catch (e) {
+          setState(() {
+            _isSuccess = false;
+            _feedbackMessage = "Error connecting to the server.";
+          });
+        }
+      }
     final List<Color> _heartColors = [
       Color.fromARGB(255, 131, 10, 237),
       Color.fromARGB(255, 184, 62, 49),
@@ -45,6 +74,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   bool _isSubmitting = false;
   String? _feedbackMessage;
   bool _isSuccess = false;
+  bool _isRegisterMode = false;
 
   Future<void> openGoogleAccountChooser() async {
     final url = Uri.parse('https://accounts.google.com/AccountChooser?service=mail');
@@ -218,9 +248,9 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Log in',
-                  style: TextStyle(
+                Text(
+                  _isRegisterMode ? 'Register' : 'Log in',
+                  style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: Color.fromARGB(255, 119, 135, 240),
@@ -317,14 +347,38 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
-                    onPressed: _isSubmitting ? null : _submit,
+                    onPressed: _isSubmitting
+                        ? null
+                        : () async {
+                            if (_isRegisterMode) {
+                              setState(() {
+                                _isSubmitting = true;
+                                _feedbackMessage = null;
+                              });
+                              if (_formKey.currentState!.validate()) {
+                                await sendRegisterToServer(_emailController.text, _passwordController.text);
+                                setState(() {
+                                  _isSubmitting = false;
+                                  _isRegisterMode = false; // חזור למצב לוגין אחרי רישום
+                                });
+                              } else {
+                                setState(() {
+                                  _isSuccess = false;
+                                  _feedbackMessage = 'Please correct the marked fields.';
+                                  _isSubmitting = false;
+                                });
+                              }
+                            } else {
+                              _submit();
+                            }
+                          },
                     child: _isSubmitting
                         ? const SizedBox(
                             height: 20,
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Log In', style: TextStyle(fontSize: 18)),
+                        : Text(_isRegisterMode ? 'Register' : 'Log In', style: const TextStyle(fontSize: 18)),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -388,16 +442,17 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Have no account yet?'),
+                    Text(_isRegisterMode ? 'Already have an account?' : 'Have no account yet?'),
                     TextButton(
                       onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => LoginPage2(),
-                          ),
-                        );
+                        setState(() {
+                          _isRegisterMode = !_isRegisterMode;
+                          _feedbackMessage = null;
+                          _emailController.clear();
+                          _passwordController.clear();
+                        });
                       },
-                      child: const Text('Register'),
+                      child: Text(_isRegisterMode ? 'Log In' : 'Register'),
                     ),
                   ],
                 ),
@@ -420,9 +475,4 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       ),
     );
   }
-  }
-
-
-
-
-
+}  
