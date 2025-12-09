@@ -359,7 +359,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                 await sendRegisterToServer(_emailController.text, _passwordController.text);
                                 setState(() {
                                   _isSubmitting = false;
-                                  _isRegisterMode = false; // חזור למצב לוגין אחרי רישום
+                                  _isRegisterMode = false; 
                                 });
                               } else {
                                 setState(() {
